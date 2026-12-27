@@ -84,6 +84,13 @@ jobs:
       - name: Install NumPy
         run: pip install --quiet numpy
 
+      - name: Install ffmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          ffmpeg -version | head -n 1
+
       - name: Synthesize seamless 18s ambient soundtrack
         run: python3 src/synth_audio.py --out audio/soundtrack.wav
 
@@ -118,6 +125,14 @@ jobs:
         with:
           name: layers
           path: work
+
+      - name: Install ffmpeg + g++
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg g++
+          ffmpeg -version | head -n 1
+          g++ --version | head -n 1
 
       - name: Verify toolchain & layers
         run: |
@@ -181,6 +196,13 @@ jobs:
 
       - name: Install Pillow
         run: pip install --quiet pillow
+
+      - name: Install ffmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          ffmpeg -version | head -n 1
 
       - name: Download all shard artifacts
         uses: actions/download-artifact@v4
