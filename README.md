@@ -1,5 +1,7 @@
 # Monochrome Galaxy Loop — Cloud Showcase
 
+[![Galaxy Cloud Render](https://github.com/LeTuan0-0/monochrome-galaxy-loop/actions/workflows/render.yml/badge.svg)](https://github.com/LeTuan0-0/monochrome-galaxy-loop/actions/workflows/render.yml)
+
 An 18-second, mathematically seamless monochrome galaxy loop, rendered entirely on **GitHub Actions** from a single source image.
 
 - **Showcase (GitHub Pages):** https://letuan0-0.github.io/monochrome-galaxy-loop/
