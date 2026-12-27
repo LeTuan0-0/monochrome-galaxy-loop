@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monochrome Galaxy — 18s Seamless Loop · Cloud-rendered 4K60</title>
+<meta name="description" content="18s mathematically seamless monochrome galaxy loop rendered on GitHub Actions: 2160×3840@60 HEVC 10-bit master, 1080×1920@60 H.264 universal, seamless 48 kHz/24-bit ambient soundtrack.">
+<meta property="og:title" content="Monochrome Galaxy — 18s Seamless Loop">
+<meta property="og:description" content="Cloud-rendered 4K60 HEVC 10-bit + 1080p60 H.264 showcase with seamless ambient soundtrack.">
+<meta property="og:image" content="https://letuan0-0.github.io/monochrome-galaxy-loop/poster_preview.jpg">
+<meta name="theme-color" content="#050506">
+<style>
+  :root{
+    --bg:#050506;
+    --panel:rgba(255,255,255,.035);
+    --panel-2:rgba(255,255,255,.06);
+    --line:rgba(255,255,255,.11);
+    --line-strong:rgba(255,255,255,.22);
+    --ink:#f4f2ec;
+    --muted:#9c9a93;
+    --dim:#6d6b66;
+    --silver:linear-gradient(135deg,#ffffff 0%,#cfcdc6 38%,#8f8d87 62%,#f1efe9 100%);
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:var(--sans);line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+    background:
+      radial-gradient(60% 42% at 78% 6%,rgba(255,255,255,.10),transparent 62%),
+      radial-gradient(45% 36% at 12% 24%,rgba(255,255,255,.055),transparent 65%),
+      radial-gradient(70% 55% at 50% 110%,rgba(200,205,220,.07),transparent 60%),
+      #050506;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+    background-image:
+      radial-gradient(1px 1px at 12% 18%,#fff,transparent 60%),
+      radial-gradient(1px 1px at 82% 12%,rgba(255,255,255,.8),transparent 60%),
+      radial-gradient(1.5px 1.5px at 34% 62%,rgba(255,255,255,.7),transparent 60%),
+      radial-gradient(1px 1px at 66% 36%,rgba(255,255,255,.6),transparent 60%),
+      radial-gradient(1px 1px at 24% 86%,rgba(255,255,255,.55),transparent 60%),
+      radial-gradient(1.2px 1.2px at 90% 74%,rgba(255,255,255,.65),transparent 60%),
+      radial-gradient(1px 1px at 52% 8%,rgba(255,255,255,.55),transparent 60%),
+      radial-gradient(1px 1px at 8% 48%,rgba(255,255,255,.5),transparent 60%);
+    background-size:640px 640px,540px 540px,720px 720px,600px 600px,680px 680px,760px 760px,580px 580px,700px 700px;
+    animation:starDrift 90s linear infinite;
+  }
+  @keyframes starDrift{from{background-position:0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0}to{background-position:0 640px,0 -540px,0 720px,0 -600px,0 680px,0 -760px,0 580px,0 -700px}}
+  a{color:inherit}
+  .wrap{width:min(1180px,100% - 40px);margin:0 auto}
+  @media (max-width:640px){.wrap{width:min(1180px,100% - 28px)}}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:54px 0 26px}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+  .eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 20px;font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--line-strong)}
+  h1{
+    margin:0 0 20px;font-family:var(--serif);font-weight:400;
+    font-size:clamp(52px,8.2vw,104px);line-height:.88;letter-spacing:-.025em;
+  }
+  h1 .thin{display:block;font-size:.47em;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;font-family:var(--sans);font-weight:500}
+  h1 em{
+    display:block;font-style:italic;
+    background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent;
+    padding-right:.08em;
+  }
+  .lede{max-width:540px;margin:0 0 24px;color:#c9c7c0;font-size:clamp(15px,1.6vw,17.5px);font-weight:350}
+  .lede strong{color:var(--ink);font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px}
+  .chip{
+    display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--line);
+    border-radius:999px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#d6d4cd;
+    background:rgba(255,255,255,.03);white-space:nowrap;
+  }
+  .chip b{font-weight:600;color:var(--ink)}
+  .chip .dot{width:5px;height:5px;border-radius:50%;background:#f4f2ec;box-shadow:0 0 8px #fff}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .btn{
+    appearance:none;border:1px solid var(--line-strong);background:rgba(255,255,255,.04);color:var(--ink);
+    padding:12px 18px;border-radius:12px;font:600 13.5px/1 var(--sans);letter-spacing:.02em;cursor:pointer;
+    display:inline-flex;align-items:center;gap:9px;text-decoration:none;transition:transform .18s ease,background .18s ease,border-color .18s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.34);transform:translateY(-1px)}
+  .btn.primary{background:#f4f2ec;color:#0a0a0b;border-color:#f4f2ec}
+  .btn.primary:hover{background:#fff}
+  .btn svg{width:15px;height:15px;fill:currentColor;flex:none}
+
+  .stage-col{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .tabs{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.35);backdrop-filter:blur(10px)}
+  .tab{
+    appearance:none;border:0;background:transparent;color:var(--muted);font:600 11px/1 var(--mono);letter-spacing:.04em;
+    padding:9px 14px;border-radius:999px;cursor:pointer;transition:all .2s ease;white-space:nowrap;
+  }
+  .tab[aria-pressed="true"]{background:#f4f2ec;color:#09090a}
+  .stage-wrap{position:relative;width:min(100%,392px)}
+  .stage-wrap::before{
+    content:"";position:absolute;inset:-9% -18%;z-index:0;border-radius:50%;
+    background:radial-gradient(closest-side,rgba(255,255,255,.16),rgba(255,255,255,.03) 55%,transparent 75%);
+    filter:blur(24px);pointer-events:none;
+  }
+  .phone{
+    position:relative;z-index:1;aspect-ratio:9/16;width:100%;border-radius:30px;overflow:hidden;
+    border:1px solid rgba(255,255,255,.2);background:#000;
+    box-shadow:0 40px 90px -30px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.05) inset,0 0 70px -12px rgba(255,255,255,.14);
+  }
+  .phone video{width:100%;height:100%;display:block;object-fit:cover;background:#000}
+  .phone-hud{
+    position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    pointer-events:none;
+  }
+  .hud-pill{
+    display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.18);background:rgba(5,5,6,.62);backdrop-filter:blur(10px);
+    font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:#e6e4dd;
+  }
+  .live-dot{width:6px;height:6px;border-radius:50%;background:#fff;animation:beat 2.1s ease-in-out infinite}
+  @keyframes beat{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+  .stage-meta{display:flex;justify-content:space-between;width:100%;max-width:392px;padding:0 4px;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;color:var(--muted)}
+  .stage-meta .ok{color:#dcdad3}
+  .quality-note{min-height:18px;font-size:11.5px;color:var(--muted);text-align:center;max-width:392px}
+
+  /* ---------- TELEMETRY ---------- */
+  .telemetry{padding:26px 0 12px}
+  .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .stat{background:#070708;padding:18px 16px 16px;min-width:0}
+  .stat b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(22px,2.4vw,30px);line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
+  .stat span{display:block;margin-top:7px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+  @media (max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:460px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+  /* ---------- SECTIONS ---------- */
+  section.block{padding:54px 0 8px}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:22px;flex-wrap:wrap}
+  .sec-head .k{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin:0 0 10px}
+  .sec-head h2{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em}
+  .sec-head h2 em{font-style:italic;color:#bab8b1}
+  .sec-head p{margin:0;max-width:430px;color:var(--muted);font-size:13.5px}
+
+  .pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .step{
+    position:relative;border:1px solid var(--line);border-radius:18px;padding:18px 17px 17px;background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    display:flex;flex-direction:column;min-height:190px;
+  }
+  .step .n{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--dim);display:flex;justify-content:space-between;align-items:center}
+  .step .n time{padding:3px 7px;border:1px solid var(--line);border-radius:999px;color:#d9d7d0;letter-spacing:.04em}
+  .step h3{margin:14px 0 8px;font-family:var(--serif);font-weight:400;font-size:21px;letter-spacing:-.01em}
+  .step p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.55}
+  .step code{font-family:var(--mono);font-size:10.5px;color:#dedcd5;background:rgba(255,255,255,.06);padding:1px 4px;border-radius:4px}
+  .step.wide{grid-column:span 2;background:linear-gradient(135deg,rgba(255,255,255,.095),rgba(255,255,255,.025) 55%)}
+  .step.wide .big{display:flex;gap:22px;margin-top:12px;flex-wrap:wrap}
+  .step.wide .big div b{display:block;font-family:var(--serif);font-weight:400;font-size:30px;line-height:1}
+  .step.wide .big div span{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+  @media (max-width:900px){.pipeline{grid-template-columns:repeat(2,1fr)}.step.wide{grid-column:span 2}}
+  @media (max-width:560px){.pipeline{grid-template-columns:1fr}.step.wide{grid-column:span 1}}
+
+  .gallery{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;align-items:start}
+  .shot{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#08080a}
+  .shot img{display:block;width:100%;height:auto}
+  .shot figcaption{
+    position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;gap:12px;align-items:flex-end;
+    padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(5,5,6,.66);backdrop-filter:blur(12px);
+    font-size:11.5px;color:#d4d2cb;
+  }
+  .shot figcaption b{display:block;color:#fff;font-weight:600;font-size:12.5px}
+  .shot figcaption span{font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap}
+  .shot.tall img{aspect-ratio:9/16;object-fit:cover}
+  .shot.wide{grid-column:1/-1}
+  .shot.wide img{aspect-ratio:2184/960;object-fit:cover}
+  @media (max-width:760px){.gallery{grid-template-columns:1fr 1fr}.shot.wide{grid-column:1/-1}.shot figcaption{position:static;margin:8px;border:0;background:transparent;padding:4px 2px}}
+  @media (max-width:480px){.shot figcaption span{display:none}}
+
+  /* ---------- AUDIO ---------- */
+  .audio-card{
+    border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    padding:24px 24px 20px;
+  }
+  .audio-top{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap;margin-bottom:18px}
+  .audio-top h3{margin:0 0 6px;font-family:var(--serif);font-weight:400;font-size:26px;letter-spacing:-.01em}
+  .audio-top p{margin:0;color:var(--muted);font-size:13px;max-width:600px}
+  .audio-specs{display:flex;gap:8px;flex-wrap:wrap}
+  .wave-box{position:relative;height:96px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:8px 0}
+  .wave{display:flex;align-items:center;gap:2px;height:100%;width:100%;position:relative;z-index:1}
+  .wave i{flex:1 1 0;min-width:1px;border-radius:2px;background:linear-gradient(180deg,#f4f2ec,rgba(244,242,236,.35));opacity:.9;display:block}
+  .wave-scan{position:absolute;top:0;bottom:0;width:16%;left:-20%;z-index:2;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:scan 5.2s linear infinite;mix-blend-mode:screen}
+  @keyframes scan{0%{left:-22%}100%{left:106%}}
+  .wave-labels{display:flex;justify-content:space-between;padding-top:9px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--dim)}
+
+  /* ---------- DOWNLOADS ---------- */
+  .dl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .dl{
+    display:flex;flex-direction:column;gap:10px;padding:17px 17px 15px;border:1px solid var(--line);border-radius:16px;
+    text-decoration:none;background:rgba(255,255,255,.025);transition:all .2s ease;
+  }
+  .dl:hover{border-color:var(--line-strong);background:rgba(255,255,255,.065);transform:translateY(-2px)}
+  .dl .top{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+  .dl .top span:last-child{color:var(--muted);letter-spacing:.04em}
+  .dl b{font-family:var(--serif);font-weight:400;font-size:21px;letter-spacing:-.01em;line-height:1.15}
+  .dl small{color:var(--muted);font-size:12px;line-height:1.45}
+  .dl .arrow{margin-top:auto;padding-top:8px;display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;color:#e6e4dd}
+  .dl .arrow svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8}
+  .dl.gold{background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.03))}
+  @media (max-width:860px){.dl-grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:520px){.dl-grid{grid-template-columns:1fr}}
+
+  footer{margin-top:58px;border-top:1px solid var(--line);padding:22px 0 34px;color:var(--dim);font-size:11.5px}
+  .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+  .foot a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
+  .foot a:hover{color:var(--ink)}
+  .foot code{font-family:var(--mono);font-size:10.5px}
+
+  @media (max-width:920px){
+    .hero{padding-top:34px}
+    .hero-grid{grid-template-columns:1fr;gap:34px}
+    .stage-col{order:2}
+    .hero-copy{order:1}
+    .stage-wrap{width:min(100%,360px)}
+    .stage-meta,.quality-note{max-width:360px}
+  }
+</style>
+</head>
+<body>
+
+<main class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Cloud-rendered · 18s seamless loop</p>
+        <h1>
+          <span class="thin">Monochrome</span>
+          <em>Galaxy</em>
+        </h1>
+        <p class="lede">
+          Một vòng lặp thiên hà đơn sắc <strong>18 giây</strong>, render hoàn toàn trên
+          <strong>GitHub Actions</strong> bằng renderer C++ đa luồng, pipe trực tiếp vào
+          <strong>HEVC 10-bit 4K 60fps</strong> và khép kín đến từng mẫu.
+        </p>
+        <div class="chips" aria-label="Thông số chính">
+          <span class="chip"><span class="dot"></span><b>2160×3840</b> · 4K UHD</span>
+          <span class="chip"><b>60</b> fps</span>
+          <span class="chip"><b>HEVC</b> Main10 · 10-bit</span>
+          <span class="chip"><b>18.0</b> s · 1080 frames</span>
+          <span class="chip"><b>−16.0</b> LUFS</span>
+        </div>
+        <div class="cta">
+          <button class="btn primary" id="soundBtn" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zm-2.5-8.8v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+            <span id="soundLabel">Bật âm thanh</span>
+          </button>
+          <a class="btn" href="https://github.com/LeTuan0-0/monochrome-galaxy-loop/releases/tag/showcase-v3" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.7-1.3-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
+            GitHub Release
+          </a>
+        </div>
+      </div>
+
+      <div class="stage-col">
+        <div class="tabs" role="group" aria-label="Chất lượng video">
+          <button class="tab" id="tabUniversal" type="button" aria-pressed="true" data-q="universal">1080p60 · H.264</button>
+          <button class="tab" id="tabMaster" type="button" aria-pressed="false" data-q="master">4K60 · HEVC 10-bit</button>
+        </div>
+        <div class="stage-wrap">
+          <div class="phone">
+            <video id="stageVideo" muted autoplay loop playsinline preload="metadata"
+                   poster="poster_preview.jpg"
+                   src="https://github.com/LeTuan0-0/monochrome-galaxy-loop/releases/download/showcase-v3/monochrome_galaxy_1080p60_h264.mp4"></video>
+            <div class="phone-hud">
+              <span class="hud-pill"><span class="live-dot"></span><span id="hudQuality">1080P60 · H.264</span></span>
+              <span class="hud-pill">LOOP 18.0s</span>
+            </div>
+          </div>
+        </div>
+        <div class="stage-meta">
+          <span id="metaLeft">AUTO-LOOP · MUTED</span>
+          <span class="ok">SEAMLESS · 0 CLICKS</span>
+        </div>
+        <div class="quality-note" id="qualityNote">Bản 1080p60 phát trên mọi thiết bị. Chuyển sang 4K HEVC 10-bit nếu trình duyệt hỗ trợ.</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- TELEMETRY -->
+  <section class="telemetry" aria-label="Thông số kỹ thuật">
+    <div class="stats">
+      <div class="stat"><b>2160×3840</b><span>Độ phân giải master</span></div>
+      <div class="stat"><b>60 fps</b><span>1080 frame · 18.0 s</span></div>
+      <div class="stat"><b>12.4 Mbps</b><span>HEVC Main10 · hvc1</span></div>
+      <div class="stat"><b>9 shards</b><span>GitHub runners song song</span></div>
+      <div class="stat"><b>4m 25s</b><span>Tổng thời gian cloud render</span></div>
+      <div class="stat"><b>292 kbps</b><span>AAC-LC · 48 kHz stereo</span></div>
+    </div>
+  </section>
+
+  <!-- PIPELINE -->
+  <section class="block" id="pipeline">
+    <div class="sec-head">
+      <div>
+        <p class="k">01 — Cloud render pipeline</p>
+        <h2>Từ một ảnh tĩnh đến <em>4K 60fps</em></h2>
+      </div>
+      <p>Toàn bộ pipeline chạy trên GitHub Actions. Không GPU, không máy chủ riêng — chỉ C++20 đa luồng, NumPy và 9 runner miễn phí của repo public.</p>
+    </div>
+    <div class="pipeline">
+      <article class="step">
+        <div class="n"><span>STEP 01</span><time>14 s</time></div>
+        <h3>Phân rã layer</h3>
+        <p>Crop 9:16, tách <code>2.658</code> ngôi sao khỏi tinh vân, chia gas mượt / sợi filament sắc nét, dựng mask lõi / mây tiền cảnh / sóng xoắn ốc và sinh tile <code>blue-noise 64×64</code> bằng void-and-cluster.</p>
+      </article>
+      <article class="step">
+        <div class="n"><span>STEP 02</span><time>27 s</time></div>
+        <h3>Nhạc nền khép kín</h3>
+        <p>Tổng hợp 18 giây ambient bằng NumPy. Mọi hòa âm là bội nguyên của <code>1/18 Hz</code>, đuôi chuông quấn modulo N, reverb FFT vòng tròn — loop không click, nhịp thở khớp lõi thiên hà.</p>
+      </article>
+      <article class="step">
+        <div class="n"><span>STEP 03</span><time>max 3m 02s</time></div>
+        <h3>9 shard song song</h3>
+        <p>6 shard × 180 frame cho <code>2160×3840 HEVC 10-bit</code> và 3 shard × 360 frame cho bản <code>1080×1920 H.264</code>. Mỗi shard build portable, render đúng dải frame toàn cục rồi pipe <code>gray16le</code> vào ffmpeg.</p>
+      </article>
+      <article class="step">
+        <div class="n"><span>STEP 04</span><time>46 s</time></div>
+        <h3>Ghép &amp; phát hành</h3>
+        <p>Concat stream-copy theo thứ tự shard, mux AAC 320k, trích poster 4K + contact sheet, ghi <code>SHA256SUMS</code> và đăng GitHub Release kèm artifact.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- LAYERS / GALLERY -->
+  <section class="block" id="gallery">
+    <div class="sec-head">
+      <div>
+        <p class="k">02 — Hình ảnh &amp; layer</p>
+        <h2>Kết cấu <em>đơn sắc</em></h2>
+      </div>
+      <p>Chuyển động đến từ chính cấu trúc ảnh: gas trôi theo trường xoáy divergence-free, filament và bụi tối lệch pha, mây tiền cảnh parallax 3D, sóng sáng chạy dọc nhánh xoắn ốc.</p>
+    </div>
+    <div class="gallery">
+      <figure class="shot tall">
+        <img src="poster_preview.jpg" alt="Poster 4K của thiên hà đơn sắc" loading="lazy">
+        <figcaption><div><b>Poster 4K</b>2160×3840 · frame giữa vòng lặp</div><span>PNG 4K · 8.9 MB</span></figcaption>
+      </figure>
+      <figure class="shot tall">
+        <img src="layers_overlay.png" alt="Overlay phân rã layer: lõi, mây tiền cảnh và mask thiên hà" loading="lazy">
+        <figcaption><div><b>Phân rã layer</b>Core · foreground cloud · spiral wave mask</div><span>debug overlay</span></figcaption>
+      </figure>
+      <figure class="shot wide">
+        <img src="contact_sheet.png" alt="Contact sheet 4 mốc thời gian của vòng lặp 18 giây" loading="lazy">
+        <figcaption><div><b>Bốn khoảnh khắc</b>0.0s · 4.5s · 9.0s · 13.5s — cùng một vòng lặp khép kín</div><span>2184×960</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- AUDIO -->
+  <section class="block" id="audio">
+    <div class="sec-head">
+      <div>
+        <p class="k">03 — Âm thanh</p>
+        <h2>Nhạc nền ambient <em>18 giây</em></h2>
+      </div>
+      <p>Không lấy mẫu từ đâu — toàn bộ được cộng hưởng từ các sin có chu kỳ nguyên trên vòng lặp và nhiễu lọc FFT tuần hoàn.</p>
+    </div>
+    <div class="audio-card">
+      <div class="audio-top">
+        <div>
+          <h3>Hơi thở của thiên hà</h3>
+          <p>Drone trầm D1/A1, pad 6 nốt hòa âm, shimmer cao tần, chuông thủy tinh và swell nhịp tim khóa pha với <code>core_pulse</code> của renderer.</p>
+        </div>
+        <div class="audio-specs">
+          <span class="chip"><b>48 kHz</b> · 24-bit</span>
+          <span class="chip"><b>−16.0</b> LUFS</span>
+          <span class="chip"><b>L/R</b> 0.74</span>
+          <span class="chip"><b>Circular FFT</b> reverb</span>
+        </div>
+      </div>
+      <div class="wave-box" aria-hidden="true">
+        <div class="wave" id="wave"></div>
+        <div class="wave-scan"></div>
+      </div>
+      <div class="wave-labels"><span>0.0s</span><span>4.5s</span><span>9.0s</span><span>13.5s</span><span>18.0s → 0.0s</span></div>
+    </div>
+  </section>
+
+  <!-- DOWNLOADS -->
+  <section class="block" id="downloads">
+    <div class="sec-head">
+      <div>
+        <p class="k">04 — Tải xuống</p>
+        <h2>Sản phẩm <em>hoàn chỉnh</em></h2>
+      </div>
+      <p>Tất cả file nằm trong GitHub Release <code>showcase-v3</code>, kèm checksum SHA-256.</p>
+    </div>
+    <div class="dl-grid">
+      <a class="dl gold" href="https://github.com/LeTuan0-0/monochrome-galaxy-loop/releases/download/showcase-v3/monochrome_galaxy_4k60_hevc10.mp4" download>
+        <div class="top"><span>Master · 4K</span><span>28.6 MB</span></div>
+        <b>2160×3840 @ 60fps</b>
+        <small>HEVC Main 10 · yuv420p10le · hvc1 · CRF 16 · 12.4 Mbps · AAC 292k</small>
+        <span class="arrow"><svg viewBox="0 0 24 24"><path d="M12 3v13m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Tải video master</span>
+      </a>
+      <a class="dl" href="https://github.com/LeTuan0-0/monochrome-galaxy-loop/releases/download/showcase-v3/monochrome_galaxy_1080p60_h264.mp4" download>
+        <div class="top"><span>Universal · 1080p</span><span>17.5 MB</span></div>
+        <b>1080×1920 @ 60fps</b>
+        <small>H.264 High · yuv420p · CRF 15 · 7.5 Mbps · AAC 292k · tương thích mọi thiết bị</small>
+        <span class="arrow"><svg viewBox="0 0 24 24"><path d="M12 3v13m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Tải video phổ thông</span>
+      </a>
+      <a class="dl" href="https://github.com/LeTuan0-0/monochrome-galaxy-loop/releases/download/showcase-v3/monochrome_galaxy_soundtrack_18s.wav" download>
+        <div class="top"><span>Soundtrack</span><span>5.2 MB</span></div>
+        <b>Ambient loop 18s</b>
+        <small>WAV PCM 24-bit · 48 kHz stereo · −16.0 LUFS · không click ở điểm nối</small>
+        <span class="arrow"><svg viewBox="0 0 24 24"><path d="M12 3v13m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Tải nhạc nền</span>
+      </a>
+      <a class="dl" href="https://github.com/LeTuan0-0/monochrome-galaxy-loop/releases/download/showcase-v3/poster.png" download>
+        <div class="top"><span>Poster</span><span>9.3 MB</span></div>
+        <b>Ảnh tĩnh 4K</b>
+        <small>2160×3840 PNG · frame 9.0s của bản master</small>
+        <span class="arrow"><svg viewBox="0 0 24 24"><path d="M12 3v13m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Tải poster</span>
+      </a>
+      <a class="dl" href="https://github.com/LeTuan0-0/monochrome-galaxy-loop/releases/download/showcase-v3/contact_sheet.png" download>
+        <div class="top"><span>Contact sheet</span><span>1.3 MB</span></div>
+        <b>4 khoảnh khắc</b>
+        <small>2184×960 PNG · 0s / 4.5s / 9s / 13.5s</small>
+        <span class="arrow"><svg viewBox="0 0 24 24"><path d="M12 3v13m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Tải contact sheet</span>
+      </a>
+      <a class="dl" href="https://github.com/LeTuan0-0/monochrome-galaxy-loop/releases/tag/showcase-v3" target="_blank" rel="noopener">
+        <div class="top"><span>GitHub Release</span><span>showcase-v3</span></div>
+        <b>Toàn bộ gói</b>
+        <small>Mã nguồn, workflow, SHA256SUMS và các asset phát hành trên GitHub.</small>
+        <span class="arrow"><svg viewBox="0 0 24 24"><path d="M12 3v13m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Mở GitHub Release</span>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <span>Rendered on GitHub Actions · <code>LeTuan0-0/monochrome-galaxy-loop</code></span>
+      <span><a href="https://github.com/LeTuan0-0/monochrome-galaxy-loop" target="_blank" rel="noopener">Mã nguồn</a> · <a href="https://github.com/LeTuan0-0/monochrome-galaxy-loop/actions/runs/52076511746" target="_blank" rel="noopener">Run #52076511746</a> · <a href="https://github.com/LeTuan0-0/monochrome-galaxy-loop/releases/download/showcase-v3/SHA256SUMS.txt">SHA256SUMS.txt</a> · 27/12/2026</span>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function(){
+  const envelope = [0.905,0.852,0.907,0.93,0.889,0.89,0.928,0.853,0.936,0.961,0.896,0.911,0.922,0.855,0.914,0.91,0.853,0.895,0.909,0.833,0.903,0.883,0.838,0.888,0.906,0.847,0.917,0.89,0.855,0.908,0.926,0.891,0.939,0.878,0.865,0.914,0.942,0.929,0.966,0.903,0.892,0.921,0.963,0.99,0.991,0.929,0.937,0.938,0.981,0.999,0.978,0.951,0.947,0.922,0.978,1.0,0.965,0.945,0.937,0.888,0.916,0.911,0.86,0.873,0.877,0.81,0.851,0.841,0.781,0.8,0.799,0.726,0.774,0.763,0.734,0.763,0.747,0.693,0.723,0.687,0.66,0.689,0.679,0.654,0.68,0.652,0.637,0.648,0.63,0.638,0.673,0.67,0.692,0.691,0.684,0.693,0.69,0.662,0.692,0.667,0.669,0.679,0.662,0.637,0.66,0.623,0.638,0.659,0.66,0.667,0.673,0.655,0.676,0.673,0.668,0.672,0.661,0.635,0.648,0.639,0.626,0.631,0.618,0.581,0.636,0.62,0.593,0.595,0.588,0.558,0.577,0.576,0.564,0.556,0.551,0.533,0.566,0.576,0.559,0.554,0.555,0.534,0.562,0.572,0.55,0.545,0.558,0.531,0.565,0.575,0.545,0.586,0.63,0.618,0.653,0.654,0.615,0.622,0.666,0.638,0.67,0.68,0.664,0.669,0.73,0.74,0.775,0.78,0.789,0.786,0.834,0.849,0.859,0.847,0.872,0.842,0.895,0.903,0.881,0.879];
+  const wave = document.getElementById('wave');
+  envelope.forEach((v,i)=>{
+    const b = document.createElement('i');
+    const shaped = Math.pow(v, 1.5);
+    b.style.height = Math.max(5, shaped * 100) + '%';
+    b.style.opacity = (0.42 + 0.58 * v).toFixed(2);
+    wave.appendChild(b);
+  });
+
+  const video = document.getElementById('stageVideo');
+  const btn = document.getElementById('soundBtn');
+  const label = document.getElementById('soundLabel');
+  const note = document.getElementById('qualityNote');
+  const hudQuality = document.getElementById('hudQuality');
+  const metaLeft = document.getElementById('metaLeft');
+  const tabs = Array.from(document.querySelectorAll('.tab'));
+  const sources = {
+    universal: { src: 'https://github.com/LeTuan0-0/monochrome-galaxy-loop/releases/download/showcase-v3/monochrome_galaxy_1080p60_h264.mp4', label: '1080P60 · H.264', note: 'Đang phát bản 1080p60 H.264 — tương thích mọi thiết bị.' },
+    master: { src: 'https://github.com/LeTuan0-0/monochrome-galaxy-loop/releases/download/showcase-v3/monochrome_galaxy_4k60_hevc10.mp4', label: '4K60 · HEVC 10-BIT', note: 'Đang phát bản 4K60 HEVC Main10 10-bit — cần trình duyệt hỗ trợ HEVC.' }
+  };
+  let current = 'universal';
+  let isMuted = true;
+
+  function updateSoundUI(){
+    btn.setAttribute('aria-pressed', String(!isMuted));
+    label.textContent = isMuted ? 'Bật âm thanh' : 'Tắt âm thanh';
+    video.muted = isMuted;
+    metaLeft.textContent = isMuted ? 'AUTO-LOOP · MUTED' : 'AUTO-LOOP · SOUND ON';
+  }
+
+  btn.addEventListener('click', ()=>{
+    isMuted = !isMuted;
+    updateSoundUI();
+    if (!isMuted) { video.play().catch(()=>{}); }
+  });
+
+  function setQuality(q){
+    if (!sources[q]) return;
+    const t = video.currentTime || 0;
+    current = q;
+    tabs.forEach(tab=>tab.setAttribute('aria-pressed', String(tab.dataset.q === q)));
+    hudQuality.textContent = sources[q].label;
+    note.textContent = sources[q].note;
+    video.src = sources[q].src;
+    video.load();
+    const onReady = ()=>{
+      try { video.currentTime = (Number.isFinite(t) ? t : 0) % 17.8; } catch(e){}
+      video.muted = isMuted;
+      video.play().catch(()=>{});
+    };
+    video.addEventListener('loadedmetadata', onReady, { once: true });
+  }
+
+  tabs.forEach(tab=>tab.addEventListener('click', ()=>setQuality(tab.dataset.q)));
+
+  video.addEventListener('error', ()=>{
+    if (current === 'master'){
+      note.textContent = 'Thiết bị/trình duyệt này không phát được HEVC 10-bit — tự động quay về bản 1080p60 H.264.';
+      setQuality('universal');
+    }
+  });
+
+  video.addEventListener('loadeddata', ()=>{ video.play().catch(()=>{}); }, { once: true });
+  updateSoundUI();
+})();
+</script>
+</body>
+</html>

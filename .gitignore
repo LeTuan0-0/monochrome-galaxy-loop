@@ -8,7 +8,13 @@ shards/
 audio_out/
 plan.json
 *.mp4
+*.wav
 *.pgm
+# Showcase bundle: index.html is tracked, heavyweight assets come from the Release
+showcase/*.png
+showcase/*.jpg
+showcase/chat_app.html
+showcase/SHA256SUMS.txt
 *.o
 render_galaxy
 __pycache__/
