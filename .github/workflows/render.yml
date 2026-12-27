@@ -1,0 +1,240 @@
+name: Galaxy Cloud Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "preview = fast smoke test; final = 4K60 HEVC10 + 1080p60 H264 showcase"
+        required: true
+        default: "preview"
+        type: choice
+        options:
+          - preview
+          - final
+
+permissions:
+  contents: write
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      variants: ${{ steps.plan.outputs.variants }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build shard matrix + variant manifest
+        id: plan
+        run: |
+          set -euo pipefail
+          python3 scripts/plan_matrix.py "${{ inputs.mode }}" > plan.json
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          p = json.load(open("plan.json"))
+          print("matrix=" + json.dumps(p["matrix"], separators=(",", ":")))
+          print("variants=" + json.dumps(p["variants"], separators=(",", ":")))
+          PY
+          cat plan.json
+
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install NumPy + Pillow
+        run: pip install --quiet numpy pillow
+
+      - name: Decompose source image into float32 layers + blue-noise tile
+        run: python3 src/prep_layers.py --skip-previews
+
+      - name: Upload layers artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: layers
+          path: |
+            work/*.f32
+            work/meta.json
+          retention-days: 3
+          if-no-files-found: error
+
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install NumPy
+        run: pip install --quiet numpy
+
+      - name: Synthesize seamless 18s ambient soundtrack
+        run: python3 src/synth_audio.py --out audio/soundtrack.wav
+
+      - name: Verify loudness / true peak
+        run: |
+          set -euo pipefail
+          ffmpeg -hide_banner -nostats -i audio/soundtrack.wav \
+            -filter_complex ebur128=peak=true -f null - 2>&1 | tail -n 14
+
+      - name: Upload soundtrack artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: soundtrack
+          path: audio/soundtrack.wav
+          retention-days: 3
+          if-no-files-found: error
+
+  shards:
+    needs: [plan, prep]
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download float32 layers
+        uses: actions/download-artifact@v4
+        with:
+          name: layers
+          path: work
+
+      - name: Verify toolchain & layers
+        run: |
+          set -euo pipefail
+          ffmpeg -version | head -n 2
+          g++ --version | head -n 1
+          ls -lh work | head -n 20
+          python3 -c "import json; m=json.load(open('work/meta.json')); print('meta:', m['core_cx'], m['core_cy'], m['num_stars'])"
+
+      - name: Compile renderer (portable deterministic build)
+        run: g++ -std=c++20 -O3 -pthread -o render_galaxy src/render_galaxy.cpp
+
+      - name: Render shard ${{ matrix.variant }} #${{ matrix.shard_index }}
+        run: |
+          set -euo pipefail
+          CX=$(python3 -c 'import json;print(json.load(open("work/meta.json"))["core_cx"])')
+          CY=$(python3 -c 'import json;print(json.load(open("work/meta.json"))["core_cy"])')
+          mkdir -p out
+          echo "Variant=${{ matrix.variant }} shard=${{ matrix.shard_index }}/${{ matrix.shards }} frames=[${{ matrix.start }}, ${{ matrix.end }}) of ${{ matrix.total }}"
+          echo "Target=${{ matrix.width }}x${{ matrix.height }} @ ${{ matrix.fps }}fps codec=${{ matrix.codec }} bit=${{ matrix.bit_depth }} crf=${{ matrix.crf }} preset=${{ matrix.preset }}"
+          START=$SECONDS
+          ./render_galaxy \
+            --work work \
+            --out out/shard.mp4 \
+            --cx "$CX" --cy "$CY" \
+            --total-frames ${{ matrix.total }} \
+            --start ${{ matrix.start }} --end ${{ matrix.end }} \
+            --fps ${{ matrix.fps }} \
+            --width ${{ matrix.width }} --height ${{ matrix.height }} \
+            --bit-depth ${{ matrix.bit_depth }} \
+            --codec ${{ matrix.codec }} \
+            --crf ${{ matrix.crf }} \
+            --preset ${{ matrix.preset }}
+          echo "Shard render time: $((SECONDS - START)) s"
+          ls -lh out/shard.mp4
+          ffprobe -v error -select_streams v:0 \
+            -show_entries stream=codec_name,profile,width,height,pix_fmt,r_frame_rate,nb_frames \
+            -of default=noprint_wrappers=1 out/shard.mp4
+
+      - name: Upload shard artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: out/shard.mp4
+          retention-days: 3
+          if-no-files-found: error
+
+  finalize:
+    needs: [plan, prep, audio, shards]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.prep.result == 'success' && needs.shards.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: pip install --quiet pillow
+
+      - name: Download all shard artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: shards
+
+      - name: Download soundtrack artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: soundtrack
+          path: audio_out
+
+      - name: Assemble variants, mux soundtrack, create poster + contact sheet
+        env:
+          VARIANTS_JSON: ${{ needs.plan.outputs.variants }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          python3 scripts/assemble.py \
+            --mode "$MODE" \
+            --variants-json "$VARIANTS_JSON" \
+            --shards-dir shards \
+            --audio audio_out/soundtrack.wav \
+            --dist dist
+
+      - name: List deliverables
+        run: |
+          set -euo pipefail
+          ls -lh dist
+          cat dist/SHA256SUMS.txt
+
+      - name: Upload deliverables artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: galaxy-showcase-${{ inputs.mode }}-${{ github.run_number }}
+          path: dist/*
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (final mode)
+        if: ${{ inputs.mode == 'final' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="showcase-v${{ github.run_number }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists, uploading assets with --clobber"
+            gh release upload "$TAG" dist/monochrome_galaxy_4k60_hevc10.mp4 dist/monochrome_galaxy_1080p60_h264.mp4 dist/monochrome_galaxy_soundtrack_18s.wav dist/poster.png dist/contact_sheet.png dist/SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG" \
+              --title "Monochrome Galaxy Showcase — 4K60 HEVC10 + 1080p60 H.264" \
+              --notes "18s mathematically seamless monochrome galaxy loop, rendered in the cloud with GitHub Actions. Master: 2160x3840 @ 60fps HEVC Main10 (yuv420p10le) + AAC 320k. Universal: 1080x1920 @ 60fps H.264 + AAC 320k. Includes seamless 48kHz/24-bit ambient soundtrack, 4K poster, contact sheet and SHA256 checksums." \
+              dist/monochrome_galaxy_4k60_hevc10.mp4 dist/monochrome_galaxy_1080p60_h264.mp4 dist/monochrome_galaxy_soundtrack_18s.wav dist/poster.png dist/contact_sheet.png dist/SHA256SUMS.txt
+          fi
+          gh release view "$TAG" --json url,assets --jq '{url: .url, assets: [.assets[].name]}'

@@ -1,0 +1,16 @@
+# Generated locally / on CI
+work/
+preview/
+output/
+audio/
+dist/
+shards/
+audio_out/
+plan.json
+*.mp4
+*.pgm
+*.o
+render_galaxy
+__pycache__/
+*.pyc
+.DS_Store
