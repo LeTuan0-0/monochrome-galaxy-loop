@@ -495,12 +495,14 @@
     note.textContent = sources[q].note;
     video.src = sources[q].src;
     video.load();
+    video.muted = isMuted;
     const onReady = ()=>{
       try { video.currentTime = (Number.isFinite(t) ? t : 0) % 17.8; } catch(e){}
-      video.muted = isMuted;
-      video.play().catch(()=>{});
     };
     video.addEventListener('loadedmetadata', onReady, { once: true });
+    // Call play() synchronously inside the click gesture so unmuted playback is allowed
+    const p = video.play();
+    if (p && p.catch) p.catch(()=>{});
   }
 
   tabs.forEach(tab=>tab.addEventListener('click', ()=>setQuality(tab.dataset.q)));
